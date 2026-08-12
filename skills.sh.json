@@ -1,0 +1,11 @@
+{
+  "$schema": "https://skills.sh/schemas/skills.sh.schema.json",
+  "notGrouped": "bottom",
+  "groupings": [
+    {
+      "title": "Synthetic data",
+      "description": "Skills for generating realistic multi-year client data as documents you can feed to real pipelines.",
+      "skills": ["client-journey"]
+    }
+  ]
+}
