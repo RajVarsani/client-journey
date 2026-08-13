@@ -29,7 +29,7 @@ affluent, written to a new timestamped directory under `~/Downloads`.
 
 ```
 ~/Downloads/client-journey-whitfield-20260813-1042/
-├─ seed.md                              client details + the planned arc
+├─ seed.md                              basic client details, one per line
 ├─ 01-onboarding-2021-09-14.docx
 ├─ 02-annual-review-2022-10-03.docx
 ├─ 03-annual-review-2023-10-11.docx
@@ -38,6 +38,11 @@ affluent, written to a new timestamped directory under `~/Downloads`.
 
 One seed file, one transcript per meeting. Nothing else. No notes documents, no
 JSON ledgers, no markdown copies.
+
+`seed.md` is deliberately thin: a one-line summary of the journey, then the
+basic record as `Key: value`, one per line, dates as DD/MM/YYYY, so it can be
+copied straight into a CRM. Every figure lives in the transcripts, because
+meeting one is what fleshes the record out.
 
 The first meeting is onboarding, the rest are annual reviews, each applying a
 planned life event: a promotion, a new child, a redundancy, an inheritance, a

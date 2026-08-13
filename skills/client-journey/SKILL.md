@@ -15,7 +15,7 @@ that gets uploaded.
 
 ```
 <output_dir>/client-journey-<surname>-<YYYYMMDD-HHMM>/
-├─ seed.md                              client details + the planned arc
+├─ seed.md                              basic client details, one per line
 ├─ 01-onboarding-<YYYY-MM-DD>.docx
 ├─ 02-annual-review-<YYYY-MM-DD>.docx
 └─ ...
@@ -47,25 +47,55 @@ no arguments is valid. State which defaults you used, in one line, at the end.
 
 ### Step 1. Write seed.md
 
-Invent the household and plot the entire arc **before writing any transcript**.
-Plotting first is the only thing that stops meeting four contradicting meeting
-two.
+`seed.md` is **basic details only**, so it can be copied straight into a CRM.
+One fact per line, `Key: value`, no tables, no prose, no plan. Open with a
+journey line of one or two sentences and nothing more.
 
-`seed.md` has two sections and stays under two pages:
+All dates are **DD/MM/YYYY**.
 
 ```markdown
-# <Surname> household
+# <Full name>
 
-## Client details
-Everything an adviser types in before the first meeting. Names, dates of birth,
-address, contact details, occupation, employer, relationships. Thin on purpose.
-Meeting one is what fleshes it out.
+Journey: <one or two sentences. Who they are and what happens across the years.>
 
-## Journey arc
-One line per meeting: date, meeting type, and the beat that year.
-Then a short table of the figures that change across the arc, so you can see at
-a glance what the meetings must agree on.
+Full name: Nadia Claire Farrow
+Known as: Nadia
+Date of birth: 14/03/1985
+Gender: Female
+Marital status: Divorced
+Nationality: British
+Country of residence: United Kingdom
+Email: nadia.farrow@outlook.com
+Mobile: 07793 441602
+Address line 1: 27 Bellingham Road
+Address line 2: Redland
+City: Bristol
+Postcode: BS6 6QN
+National Insurance number: NR 82 44 17 C
+Occupation: Senior Radiographer
+Employer: University Hospitals Bristol NHS Foundation Trust
+Client since: 14/09/2022
+
+Dependant 1 name: Isla Grace Farrow
+Dependant 1 date of birth: 02/05/2016
+Dependant 1 relationship: Daughter
+
+Adviser: Gareth Hollis
 ```
+
+Add a line only if a CRM would hold it. Financial detail belongs in the
+transcripts, not here: meeting one is what fleshes the record out. Keep the
+whole file under about forty lines.
+
+### Step 1b. Plot the arc in a scratch file
+
+Plot the entire arc **before writing any transcript**. Plotting first is the
+only thing that stops meeting four contradicting meeting two.
+
+Write it to a scratch path outside the output directory, for example
+`/tmp/<surname>-arc.md`: one line per meeting giving date, type and that year's
+beat, then a table of every figure that moves across the years so the meetings
+have something to agree on.
 
 Read `references/fact-domain.md` for what a fact-find holds, and
 `references/life-events.md` for beats. Choose beats that interact: a promotion in
@@ -75,6 +105,9 @@ creates the estate conversation in year five.
 Check the arc against the coverage table in `references/continuity-rules.md`
 before writing anything.
 
+**Delete the scratch file at the end of the run.** It is working material, not a
+deliverable. The user asked for a seed and some transcripts.
+
 ### Step 2. Write each meeting in sequence
 
 **Never generate meetings in parallel.** Parallel generation produces
@@ -83,7 +116,8 @@ which is the exact failure this exists to prevent.
 
 For each meeting in order:
 
-1. Read `seed.md` and every transcript already written. Those are the state.
+1. Read `seed.md`, the arc scratch file, and every transcript already written.
+   Those are the state.
 2. Write the full conversation, following `references/transcript-anatomy.md`
 3. Render to `.docx` with `scripts/write_docx.py` and delete the markdown
 

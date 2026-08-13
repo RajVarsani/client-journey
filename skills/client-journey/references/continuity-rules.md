@@ -1,12 +1,16 @@
 # Continuity rules
 
-Coverage is checked in step 1 against the arc in `seed.md`. Validation is run in
+Coverage is checked in step 1b against the arc scratch file. Validation is run in
 step 3 against the finished transcripts.
 
-There is no separate ledger. `seed.md` plus the transcripts already written are
-the state. Read them before writing the next meeting.
+There is no ledger in the output. The arc scratch file plus the transcripts
+already written are the state. Read them before writing the next meeting, and
+delete the scratch file at the end of the run.
 
-## Coverage, checked in step 1
+`seed.md` is basic details only and carries no figures, so it is never the
+authority on money. If a number is in `seed.md`, that is a bug.
+
+## Coverage, checked in step 1b
 
 The arc must contain at least one of each. These are the transitions that break
 real pipelines, and an arc without them is only a demo.
@@ -34,6 +38,7 @@ failures outstanding.
 - Consecutive meetings 10 to 14 months apart, unless a transcript explains the gap
 - No transcript mentions an event dated after its own meeting
 - Every stated age is consistent with the date of birth in `seed.md`
+- `seed.md` uses DD/MM/YYYY throughout, one `Key: value` per line, no tables
 
 ### Money
 
@@ -65,7 +70,7 @@ failures outstanding.
 ### Output hygiene
 
 - The directory contains `seed.md` and one `.docx` per meeting. Nothing else.
-  No markdown copies, no JSON, no notes, no summary.
+  No markdown copies, no JSON, no notes, no summary, no arc file.
 
 ## Verifying a rendered document
 
