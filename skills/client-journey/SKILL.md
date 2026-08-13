@@ -1,169 +1,142 @@
 ---
 name: client-journey
-description: Generate a multi-year synthetic financial-advice client journey as Word documents. Produces an onboarding meeting plus annual reviews, each written twice, once as adviser meeting notes and once as a speaker-labelled transcript, alongside a CRM-ready client seed record and a continuity-checked state ledger. Use when you need realistic fact-find test data, demo client histories, or ground-truth documents for testing document extraction pipelines.
+description: Generate a multi-year synthetic financial-advice client journey as full-length meeting transcripts. Produces one seed file with the client's starting details and the planned arc, then one long adviser-to-client conversation per meeting, an onboarding followed by annual reviews, each carrying every fact for that year in the dialogue itself. Use for realistic fact-find test data, demo client histories, or ground truth for document extraction pipelines.
 ---
 
 # Client Journey Generator
 
-Invents a household, plots their financial life across several years, and writes
-every meeting as uploadable `.docx` files.
+Invents a household and writes their financial life as **meeting transcripts**.
 
-The output is designed to survive being run through a real extraction pipeline.
-Documents that merely look realistic are easy. Documents that stay consistent
-with each other across five years are the hard part, and that is what this
-procedure protects.
+The transcript is the product. Everything the pipeline is meant to extract must
+be spoken aloud in the conversation, because the conversation is the only thing
+that gets uploaded.
 
-## When to use
-
-- Seeding a demo CRM with a client who has actual history
-- Producing test data for fact-find extraction, dedup, and update paths
-- Ground truth for measuring extraction quality, since the intended facts are
-  recorded alongside the documents
-
-## When not to use
-
-- Real client data. Never feed this real people. It invents everything.
-- Audio or video. It writes documents only.
-
-## Inputs
-
-Parse the user's free text for these. Every one has a default, so
-`/client-journey` with no arguments is valid.
-
-| Input | Default | Notes |
-|---|---|---|
-| `people` | 2 | 1 is a single client. 2 is a couple. 3+ adds adult children, a parent, or a business partner |
-| `meetings` | 5 | First is onboarding, the rest are annual reviews |
-| `start_year` | today minus (`meetings` - 1) years | So the last meeting lands near today |
-| `output_dir` | `~/Downloads` | A new timestamped directory is always created inside it |
-| `region` | UK | Drives currency, tax wrappers, and product names |
-| `wealth` | mass affluent | One of: emerging, mass affluent, high net worth |
-| `crm` | generic | `plannr`, `intelliflo`, or `generic`. Only shapes `client-seed.json` |
-
-Ask the user only if something is genuinely contradictory. Otherwise take the
-defaults and say which ones you used.
-
-## Output
-
-Create a fresh directory, never write into an existing one:
+## Output, and nothing else
 
 ```
 <output_dir>/client-journey-<surname>-<YYYYMMDD-HHMM>/
-├─ client-seed.json      minimal record to create the client in a CRM by hand
-├─ journey.json          the household's true state after each meeting
-├─ JOURNEY.md            the story in one page, for humans
-└─ docs/
-   ├─ 01-onboarding-<YYYY-MM-DD>-notes.docx
-   ├─ 01-onboarding-<YYYY-MM-DD>-transcript.docx
-   ├─ 02-annual-review-<YYYY-MM-DD>-notes.docx
-   ├─ 02-annual-review-<YYYY-MM-DD>-transcript.docx
-   └─ ...
+├─ seed.md                              client details + the planned arc
+├─ 01-onboarding-<YYYY-MM-DD>.docx
+├─ 02-annual-review-<YYYY-MM-DD>.docx
+└─ ...
 ```
 
-Keep the `.md` source of each document next to the `.docx`. It costs nothing and
-makes diffing what you wrote against what got extracted trivial.
+One seed file. One file per meeting. That is the whole output.
+
+Do **not** produce meeting notes, a JSON ledger, a summary document, or markdown
+copies alongside the `.docx` files. Write each transcript's markdown to a
+temporary path, render it, and delete the markdown. The user gets the docx.
+
+`.docx` is used because document upload paths accept `.docx` or `.pdf` only.
+
+## Inputs
+
+Parse the user's free text. Every input has a default, so `/client-journey` with
+no arguments is valid. State which defaults you used, in one line, at the end.
+
+| Input | Default | Notes |
+|---|---|---|
+| `people` | 1 | Number of **clients**. 1 gives the adviser-and-client conversation. 2 is a couple. 3+ adds an adult child, parent or business partner |
+| `meetings` | 5 | First is onboarding, the rest annual reviews |
+| `start_year` | today minus (`meetings` - 1) years | So the final meeting lands near today |
+| `output_dir` | `~/Downloads` | A new timestamped directory is created inside it |
+| `region` | UK | Currency, tax wrappers, product names |
+| `wealth` | mass affluent | `emerging`, `mass affluent`, `high net worth` |
 
 ## Procedure
 
-Follow these in order. The ordering is what makes the journey coherent.
+### Step 1. Write seed.md
 
-### Step 1. Cast the household
+Invent the household and plot the entire arc **before writing any transcript**.
+Plotting first is the only thing that stops meeting four contradicting meeting
+two.
 
-Invent the people. Names, ages and dates of birth, occupations, employer,
-income, where they live, family, and the reason they sought advice in the first
-place. Give them a specific reason, not a generic one. "Inherited £40,000 from
-an aunt and does not know what to do with it" produces a better five years than
-"wants financial planning".
+`seed.md` has two sections and stays under two pages:
 
-Read `references/fact-domain.md` for what a fact-find actually holds.
+```markdown
+# <Surname> household
 
-Write `client-seed.json` and the opening state of `journey.json`.
+## Client details
+Everything an adviser types in before the first meeting. Names, dates of birth,
+address, contact details, occupation, employer, relationships. Thin on purpose.
+Meeting one is what fleshes it out.
 
-Keep the seed deliberately thin: names, DOBs, contact details, address,
-relationships. It is what an adviser types in before the first meeting. Meeting
-one is what fleshes it out.
+## Journey arc
+One line per meeting: date, meeting type, and the beat that year.
+Then a short table of the figures that change across the arc, so you can see at
+a glance what the meetings must agree on.
+```
 
-### Step 2. Plot the whole arc before writing any document
+Read `references/fact-domain.md` for what a fact-find holds, and
+`references/life-events.md` for beats. Choose beats that interact: a promotion in
+year two makes an allowance problem in year four, an inheritance in year three
+creates the estate conversation in year five.
 
-This step is not optional and cannot be merged into step 3.
+Check the arc against the coverage table in `references/continuity-rules.md`
+before writing anything.
 
-Choose one significant beat per year from `references/life-events.md`, plus the
-small drift that happens anyway: salaries rise, mortgages amortise, portfolios
-move, children get older.
+### Step 2. Write each meeting in sequence
 
-Write the entire skeleton into `journey.json` up front, every year, before a
-single document exists. Plotting first is the only thing that stops year four
-from contradicting year two.
+**Never generate meetings in parallel.** Parallel generation produces
+transcripts that are individually plausible and collectively contradictory,
+which is the exact failure this exists to prevent.
 
-Check the arc against the coverage requirements in
-`references/continuity-rules.md` before continuing. The journey must include at
-least one of each hard transition, because those are the cases that break real
-pipelines.
+For each meeting in order:
 
-### Step 3. Write each meeting in sequence
+1. Read `seed.md` and every transcript already written. Those are the state.
+2. Write the full conversation, following `references/transcript-anatomy.md`
+3. Render to `.docx` with `scripts/write_docx.py` and delete the markdown
 
-**Never generate meetings in parallel.** Parallel generation produces documents
-that are individually plausible and collectively contradictory, which is the
-exact failure this skill exists to avoid.
+### Step 3. Validate and report
 
-For each meeting N, in order:
+Run the checks in `references/continuity-rules.md`. Fix what fails. Then tell
+the user the directory, the meeting list, and the defaults applied. Nothing more.
 
-1. Read the state after meeting N-1 from `journey.json`
-2. Apply that year's planned beat
-3. Write the notes markdown, following `references/meeting-anatomy.md`
-4. Write the transcript markdown, following `references/transcript-anatomy.md`
-5. Render both to `.docx`
-6. Write the state after meeting N back to `journey.json`
+## Write the whole conversation
 
-The notes and the transcript describe **the same meeting** and must agree on
-every number. They are two records of one event, not two events. This is what
-makes them useful as a matched pair: extract from both, diff the results, and
-you learn whether the pipeline is weaker on speech than on prose.
+This is the point of the skill and the thing most likely to go wrong.
 
-### Step 4. Validate
+A real first meeting runs an hour and a half. **Onboarding must be 6,000 to
+9,000 words. Annual reviews 3,500 to 5,000.** That is long, and it is meant to
+be. A short transcript is a summary wearing a transcript's clothes, and it
+carries none of the difficulty a real one does.
 
-Run every check in `references/continuity-rules.md` over `journey.json` and the
-documents. Report failures as a list and fix the offending document. Do not
-report success on a run with unresolved failures.
+Absolutely forbidden in the output:
 
-### Step 5. Write JOURNEY.md and report
+- `[conversation continues]`, `...and so on`, `[remainder of discussion]`
+- Any bracketed stage direction standing in for dialogue that should be written
+- Skipping the middle of a meeting to reach the actions
+- Summarising a topic instead of having the two people talk through it
 
-One page: the household, the arc year by year, and a table of which facts
-changed in which meeting. Then tell the user where the files are and which
-defaults you applied.
+If the transcript feels long while writing it, it is approaching correct. Write
+every turn. Do not stop early, and do not compress to save effort.
 
 ## Hard rules
 
-**Facts must never live only in a table.** Some extractors read `.docx`
-paragraphs and ignore tables entirely, so a figure that appears only in a table
-is invisible to them. Tables are permitted as visual summary, but every fact in
-a table must also appear in prose or a bullet somewhere in the same document.
-This is verified in step 4.
+**Everything is spoken.** If a fact is not said out loud by someone in the room,
+it does not exist. There is no notes document to fall back on.
 
-**Money carries forward.** A figure stated in year two stays that figure in year
-three unless a document says it changed. Silent drift is the most common way
-generated journeys go wrong.
+**Money carries forward.** A figure stated in one meeting stays that figure in
+the next unless someone says it changed.
 
-**Ages follow dates of birth.** Compute them at each meeting date. Do not
-restate an age from a previous document.
+**Ages follow dates of birth.** Compute at each meeting date. Never restate an
+age from an earlier transcript.
 
-**Nothing disappears.** Policies, jobs and accounts are ceased, transferred or
-surrendered, with a date and a reason. They are never dropped.
+**Nothing disappears.** Policies, jobs and accounts get ceased, transferred or
+surrendered, with a date and a reason.
 
-**Vary the prose.** If every meeting opens the same way the corpus is useless
-for testing extraction. Change who speaks first, what goes wrong, and how the
-adviser structures the conversation.
+**No tables in a transcript.** People do not speak in tables, and some `.docx`
+extractors drop table content entirely.
+
+**Vary the openings.** If every meeting starts the same way the corpus is
+useless for testing.
 
 ## Rendering
-
-`scripts/write_docx.py` converts markdown to `.docx` with no third-party
-dependencies:
 
 ```bash
 python3 scripts/write_docx.py meeting.md meeting.docx
 python3 scripts/write_docx.py --selftest
 ```
 
-Supported: `#`/`##`/`###` headings, paragraphs, `- ` bullets, `**bold**` inline,
-and pipe tables. Run `--selftest` once before a batch if the environment is
-unfamiliar.
+No dependencies. Supports headings, paragraphs, bullets and `**bold**`, which is
+all a transcript needs.

@@ -1,12 +1,12 @@
 # client-journey
 
-Generate a multi-year synthetic financial-advice client journey as Word
-documents.
+Generate a multi-year synthetic financial-advice client journey as full-length
+meeting transcripts.
 
-One command produces a household that does not exist, plots their financial life
-across several years, and writes every meeting twice: once as the adviser's
-written notes, once as a speaker-labelled transcript of the conversation. Upload
-them to whatever you are testing.
+One command invents a household that does not exist, plots their financial life
+across several years, and writes each meeting as a long adviser-to-client
+conversation carrying every fact for that year. Upload them to whatever you are
+testing.
 
 ## Install
 
@@ -19,55 +19,59 @@ npx skills add RajVarsani/client-journey
 ```
 /client-journey
 /client-journey 2 people, 5 meetings
-/client-journey 3 people, 6 meetings, high net worth, output to ~/Desktop
+/client-journey 1 person, 6 meetings, high net worth, output to ~/Desktop
 ```
 
-Everything is optional. The defaults are a couple, five meetings, UK, mass
+Everything is optional. Defaults are one client, five meetings, UK, mass
 affluent, written to a new timestamped directory under `~/Downloads`.
 
 ## What you get
 
 ```
 ~/Downloads/client-journey-whitfield-20260813-1042/
-├─ client-seed.json      minimal record to create the client in a CRM by hand
-├─ journey.json          the household's true state after each meeting
-├─ JOURNEY.md            the story in one page
-└─ docs/
-   ├─ 01-onboarding-2021-09-14-notes.docx
-   ├─ 01-onboarding-2021-09-14-transcript.docx
-   ├─ 02-annual-review-2022-10-03-notes.docx
-   └─ ...
+├─ seed.md                              client details + the planned arc
+├─ 01-onboarding-2021-09-14.docx
+├─ 02-annual-review-2022-10-03.docx
+├─ 03-annual-review-2023-10-11.docx
+└─ ...
 ```
 
-The first meeting is onboarding, the rest are annual reviews. Each one applies a
+One seed file, one transcript per meeting. Nothing else. No notes documents, no
+JSON ledgers, no markdown copies.
+
+The first meeting is onboarding, the rest are annual reviews, each applying a
 planned life event: a promotion, a new child, a redundancy, an inheritance, a
 market fall, a retirement date moving.
 
-## Why two documents per meeting
+## The transcripts are long on purpose
 
-They are two records of the same event and every figure in them matches. That
-makes them a matched pair: run both through your extraction pipeline, diff the
-results, and you learn whether it is weaker on speech than on prose.
+Onboarding runs 6,000 to 9,000 words. Annual reviews run 3,500 to 5,000. That is
+roughly what an hour and a half of real conversation comes to.
 
-Because the intended facts are also written to `journey.json`, you have ground
-truth. What was meant, what the documents said, and what came out are three
-things you can compare.
+Length here is coverage, not padding. A genuine fact-find meeting walks through
+income, expenditure, every pension, every policy, goals, risk and health, and
+each of those is minutes of back and forth. A short transcript is a summary
+wearing a transcript's clothes, and it carries none of the difficulty a real one
+does: the corrected figure, the range given instead of a number, the policy
+called by a nickname, the fact attributed to the wrong spouse.
 
 ## Design notes
 
-**The whole arc is plotted before any document is written.** Generating meetings
-independently produces documents that are individually plausible and collectively
-contradictory. Meetings are therefore written strictly in sequence, each one
-reading the state the previous one left behind.
+**The whole arc is plotted before any transcript is written.** Generating
+meetings independently produces documents that are individually plausible and
+collectively contradictory. Meetings are written strictly in sequence, each one
+reading the seed and every transcript before it.
 
-**Facts never live only in a table.** Some `.docx` extractors iterate paragraphs
-and ignore tables entirely, so a figure that appears only in a table is invisible
-to them. Tables are allowed as visual summary; the content is always repeated in
-prose. This is verified before a run is reported as successful.
+**Everything is spoken.** If a fact is not said out loud by someone in the room,
+it does not exist. There is no notes document to fall back on.
+
+**No tables.** People do not speak in tables, and some `.docx` extractors iterate
+paragraphs and drop table content entirely, so a figure that lives only in a
+table is invisible to them.
 
 **No dependencies.** A `.docx` is a zip of XML, so `scripts/write_docx.py` builds
 one with the standard library. Nothing to `pip install`, nothing to fail on
-someone else's machine. Verify it in your environment with:
+someone else's machine. Verify it with:
 
 ```bash
 python3 skills/client-journey/scripts/write_docx.py --selftest
