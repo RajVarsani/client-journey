@@ -17,13 +17,16 @@ npx skills add RajVarsani/client-journey
 ## Use
 
 ```
-/client-journey
-/client-journey 2 people, 5 meetings
-/client-journey 1 person, 6 meetings, high net worth, output to ~/Desktop
+/client-journey                          one client, five meetings
+/client-journey 6 meetings               one client, six meetings
+/client-journey 2 people                 a couple, five meetings
+/client-journey 3 people, high net worth, output to ~/Desktop
 ```
 
-Everything is optional. Defaults are one client, five meetings, UK, mass
-affluent, written to a new timestamped directory under `~/Downloads`.
+Everything is optional. **The default is one client**, an adviser-and-client
+conversation, five meetings, UK, mass affluent, written to a new timestamped
+directory under `~/Downloads`. Pass `2 people` for a couple, or `3+` to bring in
+an adult child, a parent or a business partner.
 
 ## What you get
 

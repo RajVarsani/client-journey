@@ -36,7 +36,7 @@ no arguments is valid. State which defaults you used, in one line, at the end.
 
 | Input | Default | Notes |
 |---|---|---|
-| `people` | 1 | Number of **clients**. 1 gives the adviser-and-client conversation. 2 is a couple. 3+ adds an adult child, parent or business partner |
+| `people` | **1** | Number of **clients**, excluding the adviser. Default is 1, giving a two-person adviser-and-client conversation. 2 is a couple. 3+ adds an adult child, parent or business partner. Only use more than 1 if the user asks for it |
 | `meetings` | 5 | First is onboarding, the rest annual reviews |
 | `start_year` | today minus (`meetings` - 1) years | So the final meeting lands near today |
 | `output_dir` | `~/Downloads` | A new timestamped directory is created inside it |
