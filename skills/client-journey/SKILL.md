@@ -1,6 +1,6 @@
 ---
 name: client-journey
-description: Generate a multi-year synthetic financial-advice client journey as full-length meeting transcripts. Produces one seed file with the client's starting details and the planned arc, then one long adviser-to-client conversation per meeting, an onboarding followed by annual reviews, each carrying every fact for that year in the dialogue itself. Use for realistic fact-find test data, demo client histories, or ground truth for document extraction pipelines.
+description: Generate a multi-year synthetic financial-advice client journey as full-length meeting transcripts. Produces a thin seed file of basic client details as copy-pasteable key-value lines, then one long adviser-to-client conversation per meeting, an onboarding followed by annual reviews, each carrying every fact for that year in the dialogue itself. Use for realistic fact-find test data, demo client histories, or ground truth for document extraction pipelines.
 ---
 
 # Client Journey Generator
