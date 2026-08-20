@@ -42,6 +42,7 @@ no arguments is valid. State which defaults you used, in one line, at the end.
 | `output_dir` | `~/Downloads` | A new timestamped directory is created inside it |
 | `region` | UK | Currency, tax wrappers, product names |
 | `wealth` | mass affluent | `emerging`, `mass affluent`, `high net worth` |
+| `profile` | full | `full` or `minimal`. Minimal is a slim extraction fixture: see **Minimal profile** below |
 
 ## Procedure
 
@@ -145,10 +146,69 @@ Absolutely forbidden in the output:
 If the transcript feels long while writing it, it is approaching correct. Write
 every turn. Do not stop early, and do not compress to save effort.
 
+## Minimal profile
+
+`minimal` trades realism for a clean extraction fixture. Use it when the user is
+debugging a pipeline and wants the diff between meetings legible, not buried.
+
+- **At most one entity per type**: one income, one expenditure line, one cash
+  account, one investment, one DC pension, one DB pension, one asset, one
+  liability, one protection policy, one goal, one dependant.
+- **Length: onboarding 1,800 to 2,600 words, reviews 1,500 to 2,400.** These
+  override the full-profile bands; everything else about writing real dialogue
+  still applies — no placeholders, no tables, corrections after errors.
+- **Concentrate the diffs.** Every fact the user names as a change must be a
+  crisp value change on an entity that exists in both meetings; keep the rest
+  restated-unchanged so the diff is the signal.
+- **Close with a read-back.** The adviser plays the whole record back in one
+  block at the end of each meeting ("Let me play it back, stop me where I'm
+  wrong...") so extraction gets a second, consolidated pass at every fact.
+- Identifiers are still spoken (see Hard rules), and the coverage table in
+  `references/continuity-rules.md` still applies where it fits in one entity
+  per type — drop transitions that would need a second entity rather than
+  adding one.
+- **One person record means an unnamed spouse.** Extraction mints a person row
+  from a spoken name + DOB/employment, so if the fixture should produce exactly
+  one person, the spouse is never named and never given a date of birth or job.
+  Marital status stays as the client's own one-word fact ("Married." /
+  "Divorced, final order …"), jointly-held items become sole-name, and any
+  joint-life policy becomes single life. A nameless "his wife" in an anecdote
+  about a third party is fine; note the choice in seed.md so a regeneration or
+  duplicate does not reintroduce the spouse.
+
+## Duplicating a journey
+
+`/client-journey duplicate <existing_dir>` clones a generated journey without
+regenerating anything — seconds, no LLM writing:
+
+```bash
+python3 scripts/duplicate.py <existing_dir>                  # auto-invents names
+python3 scripts/duplicate.py <existing_dir> --surname Bloggs
+python3 scripts/duplicate.py <existing_dir> --out-dir ~/Desktop
+```
+
+The script copies the directory, invents a new household (surname, forenames,
+known-as, spouse, dependants, adviser), and rewrites **names and identifiers**
+in `seed.md` and inside every `.docx`: NI number, phone, email, address and
+postcode, and every plan / policy / member reference number, each replaced with
+a fresh token of the same shape. Money figures, dates and dialogue are left
+byte-identical, so two copies uploaded to the same tenant read as different
+clients with identical finances. Run the script; do not re-generate or edit the
+transcripts yourself. Report the new directory and the name mapping it prints.
+
 ## Hard rules
 
 **Everything is spoken.** If a fact is not said out loud by someone in the room,
 it does not exist. There is no notes document to fall back on.
+
+**Identifiers are spoken.** CRM push schemas require identifiers, so every
+product named in a transcript carries one aloud: a plan number for each pension,
+a policy number for each protection policy, an administrator and member
+reference for a defined benefit scheme once traced, and an explicit
+contributing-or-not statement for every cash account. Read
+`references/crm-required-fields.md` for the full per-entity matrix and the
+natural ways to voice them. A field listed there as *synthesis-only* (e.g.
+expenditure notes) is the extractor's job — never contort dialogue to satisfy it.
 
 **Money carries forward.** A figure stated in one meeting stays that figure in
 the next unless someone says it changed.

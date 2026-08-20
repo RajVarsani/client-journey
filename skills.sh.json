@@ -5,7 +5,10 @@
     {
       "title": "Synthetic data",
       "description": "Skills for generating realistic multi-year client data as documents you can feed to real pipelines.",
-      "skills": ["client-journey"]
+      "skills": [
+        "client-journey",
+        "journey-audio"
+      ]
     }
   ]
 }

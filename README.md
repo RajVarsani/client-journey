@@ -93,3 +93,20 @@ and policy numbers. Any resemblance to a real person is coincidence.
 ## Licence
 
 MIT
+
+## Duplicate a journey
+
+```bash
+python3 skills/client-journey/scripts/duplicate.py <journey_dir>
+```
+
+Clones a generated directory under a new invented identity in seconds — names,
+NI number, contact details and every plan/policy number are regenerated; money,
+dates and dialogue stay identical.
+
+## journey-audio
+
+A sibling skill in this repo renders the transcripts to spoken meeting audio
+(one MP3 per meeting, two voices) via Gemini multi-speaker TTS. Needs
+`GEMINI_API_KEY` and, for MP3, ffmpeg (falls back to WAV). See
+`skills/journey-audio/SKILL.md`.

@@ -59,7 +59,8 @@ failures outstanding.
 ### The transcripts themselves
 
 - **Length is at target.** Onboarding 6,000 to 9,000 words, reviews 3,500 to
-  5,000. Check it, do not assume it.
+  5,000 — or, on a `minimal`-profile run, onboarding 1,800 to 2,600 and reviews
+  1,500 to 2,400. Check it, do not assume it.
 - No `[conversation continues]` or any other placeholder standing in for dialogue
 - No tables
 - Speaker labels consistent within each document
